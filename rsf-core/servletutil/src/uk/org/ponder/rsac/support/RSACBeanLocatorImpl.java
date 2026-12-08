@@ -183,6 +183,11 @@ public class RSACBeanLocatorImpl implements ApplicationContextAware,
       }
     }
     // System.out.println(pri.cbeans + " beans were created");
+    // Continuations must see every seed set during this request, so snapshot
+    // them before the per-request state is cleared.
+    if (lazarusList instanceof RSACLazarusList) {
+      ((RSACLazarusList) lazarusList).captureSeeds();
+    }
     // Give the garbage collector a head start
     pri.clear();
     if (lazarusList != null) {
@@ -352,7 +357,7 @@ public class RSACBeanLocatorImpl implements ApplicationContextAware,
   }
 
   // package access ensures visibility from RSACLazarusList
-  Map getSeedMap() {
+  Map<String, Object> getSeedMap() {
     return getPerRequest().seedbeans;
   }
   

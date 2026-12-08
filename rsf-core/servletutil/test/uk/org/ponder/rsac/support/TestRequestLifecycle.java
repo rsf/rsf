@@ -46,9 +46,11 @@ public class TestRequestLifecycle extends AbstractRSACTests {
         Collections.singletonMap("seed", "first"), "recordSeed"));
     continuations.queueRunnable(continuations.getLazarusRunnable(
         Collections.emptyMap(), "recordSeed"));
+    // Seeds set after a continuation is queued must still reach it.
+    beans.set("seed", "late");
     rsac.endRequest();
     try {
-      assertEquals(Arrays.asList("first", "original"), values);
+      assertEquals(Arrays.asList("first", "late"), values);
       assertTrue("Completed requests must not retain seed objects", rsac.getSeedMap().isEmpty());
     }
     finally {

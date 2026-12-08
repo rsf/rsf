@@ -367,11 +367,7 @@ public class SAXalizer extends HandlerBase {
   public InputSource resolveEntity(String publicID, String systemID) throws SAXException {
     Logger.println("SAXalizer was asked to resolve public ID " + publicID
         + " systemID " + systemID, Logger.DEBUG_INFORMATIONAL);
-    InputSource source = entityresolverstash == null ? null : entityresolverstash.resolve(publicID);
-    if (source == null) {
-      throw new SAXException("External XML entity is not registered locally");
-    }
-    return source;
+    return EntityResolverStash.resolveLocally(entityresolverstash, publicID, systemID, saxingobjects.isEmpty());
   }
 
   private Locator locator;

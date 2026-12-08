@@ -30,7 +30,7 @@ class PerRequestInfo {
   TLABPostProcessor tlabpp;
   // the container of RSACLazyTargetSources, permanent in this ThreadLocal.
   Map lazysources;
-  Map seedbeans = new HashMap();
+  Map<String, Object> seedbeans = new HashMap<>();
 
   public void clear() {
     cbeans = 0;

@@ -1,6 +1,7 @@
 package uk.org.ponder.saxalizer.support;
 
 import org.xml.sax.InputSource;
+import org.xml.sax.SAXException;
 
 import uk.org.ponder.streamutil.StreamResolver;
 import uk.org.ponder.util.Logger;
@@ -11,6 +12,7 @@ import java.util.List;
 import java.io.InputStream;
 import java.io.Reader;
 import java.io.InputStreamReader;
+import java.io.StringReader;
 
 /** The <code>LocalEntityResolver</code> is used to map public DTD references
  * onto locally cached copies of the files.
@@ -20,6 +22,30 @@ public class EntityResolverStash {
   public static final int PUBLIC_ID = 0;
   public static final int SYSTEM_ID = 1;
   private StreamResolver streamresolver;
+
+  /** Resolves an external entity for a SAX parser without ever reading it from
+   * its system ID. Entities whose public ID is registered in the stash are
+   * served from their local copy. An unregistered entity met in the document
+   * prolog (the external DTD subset, or a parameter entity) resolves to empty
+   * content, so documents naming a DTD that is not cached locally still parse.
+   * An unregistered entity referenced inside the document body is rejected.
+   * @param stash The stash to consult, which may be <code>null</code>.
+   * @param inProlog <code>true</code> if the document element has not yet started.
+   */
+  public static InputSource resolveLocally(EntityResolverStash stash, String publicID, String systemID, boolean inProlog)
+          throws SAXException {
+    InputSource source = stash == null ? null : stash.resolve(publicID);
+    if (source == null) {
+      if (inProlog) {
+        source = new InputSource(new StringReader(""));
+        source.setPublicId(publicID);
+        source.setSystemId(systemID);
+      } else {
+        throw new SAXException("External XML entity is not registered locally");
+      }
+    }
+    return source;
+  }
 
   public void setStreamResolver(StreamResolver streamresolver) {
     this.streamresolver = streamresolver;

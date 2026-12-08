@@ -32,6 +32,7 @@ public class SAXalizerHelper extends HandlerBase {
   private EntityResolverStash entityresolverstash;
   private SAXalizer saxer;
   private ClassNameManager classnamemanager;
+  private boolean seenDocumentElement;
 
   public SAXalizerHelper() {
     this(SAXalizerMappingContext.instance());
@@ -93,6 +94,7 @@ public class SAXalizerHelper extends HandlerBase {
     parserstash.setEntityResolver(this);
     try {
       rootobjstash = rootobj;
+      seenDocumentElement = false;
       parserstash.parse(i); // begin to parse at this point, asynchronous events arrive
     }
     catch (SAXParseException spe) {
@@ -130,6 +132,7 @@ public class SAXalizerHelper extends HandlerBase {
 
   public void startElement(String tagname, AttributeList attrlist) throws SAXException {
     //    System.out.println("ELEMENT received: "+tagname);
+    seenDocumentElement = true;
     if (rootobjstash == null) {
       try {
         Class objclass = classnamemanager.findClazz(tagname);
@@ -148,12 +151,7 @@ public class SAXalizerHelper extends HandlerBase {
   }
 
   public InputSource resolveEntity(String publicID, String systemID) throws SAXException {
-    //    System.out.println("Helper was asked to resolve public ID "+publicID+" systemID "+systemID);
-    InputSource source = entityresolverstash == null ? null : entityresolverstash.resolve(publicID);
-    if (source == null) {
-      throw new SAXException("External XML entity is not registered locally");
-    }
-    return source;
+    return EntityResolverStash.resolveLocally(entityresolverstash, publicID, systemID, !seenDocumentElement);
   }
 
 }
