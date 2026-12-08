@@ -312,9 +312,13 @@ public class DARApplier implements BeanModelAlterer {
                 new Object[] { dar.data }, e, oldpath);
           }
           darenv.messages.addMessage(message);
+          // The failure is reported back to the user, who can correct it.
+          Logger.log.debug(emessage, e);
         }
-        Logger.log.warn("{}, {}", emessage, e.toString());
-        Logger.log.debug(emessage, e);
+        else {
+          Logger.log.warn("{}, {}", emessage, e.toString());
+          Logger.log.debug(emessage, e);
+        }
       }
       else
         throw UniversalRuntimeException.accumulate(e, emessage);
