@@ -37,6 +37,20 @@ public class TestXMLProvider {
   }
 
   @Test
+  public void skipsUnregisteredExternalDtdsWithoutFetchingThem() {
+    SAXalXMLProvider xml = new SAXalXMLProvider(SAXalizerMappingContext.instance());
+    String[] doctypes = {
+        "<!DOCTYPE value PUBLIC '-//RSF//DTD UNREGISTERED//EN' 'https://invalid.example/value.dtd'>",
+        "<!DOCTYPE value SYSTEM 'file:/rsf-test-must-not-be-read.dtd'>",
+        "<!DOCTYPE value [<!ENTITY % remote SYSTEM 'file:/rsf-test-must-not-be-read'> %remote;]>"
+    };
+    for (String doctype : doctypes) {
+      Value value = (Value) xml.readObject(Value.class, null, new StringReader(doctype + "<value><text>plain</text></value>"));
+      assertEquals(doctype, "plain", value.text);
+    }
+  }
+
+  @Test
   public void keepsExplicitLocalDtdMappings() {
     SAXalXMLProvider xml = new SAXalXMLProvider(SAXalizerMappingContext.instance());
     LocalEntityResolver mapping = new LocalEntityResolver();

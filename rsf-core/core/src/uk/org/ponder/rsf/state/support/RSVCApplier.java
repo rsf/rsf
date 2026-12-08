@@ -127,8 +127,10 @@ public class RSVCApplier {
               unchangedValue = true;
           }
           catch (Exception e) {
-            Logger.log.warn("Unable to flatten submitted value to {} ({})",
-                sve.oldvalue.getClass().getName(), e.getClass().getName());
+            // The value is treated as changed; applying it reports any error
+            // back to the user.
+            Logger.log.debug("Unable to flatten submitted value to "
+                + sve.oldvalue.getClass().getName(), e);
           }
         }
       }
@@ -166,7 +168,8 @@ public class RSVCApplier {
           dar = reshaper.reshapeDAR(dar);
         }
         catch (Exception e) {
-          Logger.log.warn("Unable to reshape submitted value ({})", e.getClass().getName());
+          // The failure is reported back to the user, who can correct it.
+          Logger.log.debug("Unable to reshape submitted value for path " + dar.path, e);
           // errors initially accumulated referring to paths
           targettedMessageList.addMessage(new TargettedMessage(e.getMessage(),
               e, dar.path));

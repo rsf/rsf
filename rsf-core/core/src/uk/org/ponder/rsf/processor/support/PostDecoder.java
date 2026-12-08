@@ -92,7 +92,10 @@ public class PostDecoder {
           }
           catch (Exception e) {
             // Parsing exceptions can themselves contain the submitted value.
-            Logger.log.warn("Unable to parse submitted binding ({})", e.getClass().getName());
+            // The binding is dropped without telling the user, so this stays
+            // at warn: it points to a malformed or tampered request.
+            Logger.log.warn("Unable to parse submitted binding {}, {}", key, e.toString());
+            Logger.log.debug("Submitted binding parse failure for " + key, e);
           }
         }
       }

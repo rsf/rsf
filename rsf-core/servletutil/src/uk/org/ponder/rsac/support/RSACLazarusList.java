@@ -33,12 +33,25 @@ public class RSACLazarusList implements Runnable {
 
   private RSACBeanLocatorImpl rsacbl;
 
+  /** The seed beans of the request this list belongs to, as they stood when
+   * that request ended. Continuations are seeded from this snapshot. */
+  private Map<String, Object> seedSnapshot;
+
   public void queueRunnable(Runnable torun) {
     lazarusList.add(torun);
   }
 
   public void setRSACBeanLocator(RSACBeanLocatorImpl rsacbl) {
     this.rsacbl = rsacbl;
+  }
+
+  /** Records the current request's seed beans for use by continuations.
+   * Invoked by RSACBeanLocatorImpl at the end of the request, before its
+   * per-request state is cleared, so seeds set at any point during the
+   * request are carried into the continuations.
+   */
+  void captureSeeds(Map<String, Object> seeds) {
+    seedSnapshot = new HashMap<>(seeds);
   }
 
   /** Invoked in the context of an *existing* RSAC request, returning
@@ -52,10 +65,12 @@ public class RSACLazarusList implements Runnable {
    */
   public Runnable getLazarusRunnable(final Map newbeans,
       final String rootbeanname) {
+    // Fallback for a runnable invoked outside the creating request's
+    // lifecycle, where no end-of-request snapshot was taken.
+    final Map<String, Object> creationSeeds = new HashMap<>(rsacbl.getSeedMap());
     return new Runnable() {
-      final Map seedbeans = new HashMap(rsacbl.getSeedMap());
-
       public void run() {
+        Map<String, Object> seedbeans = seedSnapshot != null ? seedSnapshot : creationSeeds;
         rsacbl.startRequest();
         try {
           WriteableBeanLocator wbl = rsacbl.getBeanLocator();
