@@ -50,8 +50,8 @@ public class RSACLazarusList implements Runnable {
    * per-request state is cleared, so seeds set at any point during the
    * request are carried into the continuations.
    */
-  void captureSeeds() {
-    seedSnapshot = new HashMap(rsacbl.getSeedMap());
+  void captureSeeds(Map<String, Object> seeds) {
+    seedSnapshot = new HashMap<>(seeds);
   }
 
   /** Invoked in the context of an *existing* RSAC request, returning
@@ -65,11 +65,12 @@ public class RSACLazarusList implements Runnable {
    */
   public Runnable getLazarusRunnable(final Map newbeans,
       final String rootbeanname) {
+    // Fallback for a runnable invoked outside the creating request's
+    // lifecycle, where no end-of-request snapshot was taken.
+    final Map<String, Object> creationSeeds = new HashMap<>(rsacbl.getSeedMap());
     return new Runnable() {
       public void run() {
-        // Normally captured at the end of the creating request; fall back to
-        // the live seeds if this runnable is invoked outside that lifecycle.
-        Map<String, Object> seedbeans = seedSnapshot != null ? seedSnapshot : new HashMap(rsacbl.getSeedMap());
+        Map<String, Object> seedbeans = seedSnapshot != null ? seedSnapshot : creationSeeds;
         rsacbl.startRequest();
         try {
           WriteableBeanLocator wbl = rsacbl.getBeanLocator();

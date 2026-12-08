@@ -34,7 +34,8 @@ public class EntityResolverStash {
    */
   public static InputSource resolveLocally(EntityResolverStash stash, String publicID, String systemID, boolean inProlog)
           throws SAXException {
-    InputSource source = stash == null ? null : stash.resolve(publicID);
+    InputSource source = stash == null || !stash.isRegistered(publicID) ? null
+        : stash.resolve(publicID);
     if (source == null) {
       if (inProlog) {
         source = new InputSource(new StringReader(""));
@@ -68,6 +69,10 @@ public class EntityResolverStash {
   
   // This is a hashtable of id (String) to LocalEntityResolvers
   private Hashtable entityresolvers = new Hashtable();
+
+  private boolean isRegistered(String publicID) {
+    return publicID != null && entityresolvers.containsKey(publicID);
+  }
   /** Resolves the given public DTD ID onto an <code>InputSource</code>
    * derived from a locally cached copy.
    * @param publicID The public ID of the DTD.

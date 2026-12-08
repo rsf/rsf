@@ -186,7 +186,7 @@ public class RSACBeanLocatorImpl implements ApplicationContextAware,
     // Continuations must see every seed set during this request, so snapshot
     // them before the per-request state is cleared.
     if (lazarusList instanceof RSACLazarusList) {
-      ((RSACLazarusList) lazarusList).captureSeeds();
+      ((RSACLazarusList) lazarusList).captureSeeds(pri.seedbeans);
     }
     // Give the garbage collector a head start
     pri.clear();

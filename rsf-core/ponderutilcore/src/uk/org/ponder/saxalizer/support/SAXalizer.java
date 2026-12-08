@@ -194,7 +194,12 @@ public class SAXalizer extends HandlerBase {
    */
   public void blastState() {
     saxingobjects.clear();
+    seenElement = false;
   }
+
+  // Whether any element of the current document has been seen, so that
+  // entity resolution can tell the prolog from the document body.
+  private boolean seenElement;
 
   // Given a Class object, push a ParseContect object for that type onto the
   // saxing objects stack. If the object is a leaf type (i.e. it has no
@@ -356,6 +361,7 @@ public class SAXalizer extends HandlerBase {
               + " parse was in progress");
     }
     this.callback = callback;
+    seenElement = true;
     pushObject(rootobj.getClass(), rootobj, null);
     // DARN, which is the correct methodanalyser?
     tryBlastAttrs(attrlist, getSaxingObject().ma.attrmethods, rootobj,
@@ -367,7 +373,7 @@ public class SAXalizer extends HandlerBase {
   public InputSource resolveEntity(String publicID, String systemID) throws SAXException {
     Logger.println("SAXalizer was asked to resolve public ID " + publicID
         + " systemID " + systemID, Logger.DEBUG_INFORMATIONAL);
-    return EntityResolverStash.resolveLocally(entityresolverstash, publicID, systemID, saxingobjects.isEmpty());
+    return EntityResolverStash.resolveLocally(entityresolverstash, publicID, systemID, !seenElement);
   }
 
   private Locator locator;
@@ -395,6 +401,7 @@ public class SAXalizer extends HandlerBase {
    */
   public void startElement(String tagname, AttributeList attrlist)
       throws SAXException {
+    seenElement = true;
     try {
       // an element has started, and we must start to construct an object to put
       // it in.
